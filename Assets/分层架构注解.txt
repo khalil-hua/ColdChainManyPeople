@@ -1,0 +1,228 @@
+Assets
+│
+├── ThirdParty                         # 第三方插件区域
+│   │                                  # 放外部框架，不写自己的业务代码
+│   │                                  # 方便以后升级替换
+│   │
+│   ├── Mirror                         # Mirror网络框架
+│   │   │                              # 负责：
+│   │   │                              # - 网络连接
+│   │   │                              # - Server/Client通信
+│   │   │                              # - SyncVar同步
+│   │   │                              # - Command/RPC
+│   │   │
+│   │   ├── Runtime                    # Mirror运行代码
+│   │   ├── Transports                 # 网络传输协议
+│   │   │                              # KCP / TCP / WebSocket
+│   │   ├── Editor                     # Mirror编辑器工具
+│   │   └── Examples                   # 官方示例
+│   │
+│   │
+│   ├── Zenject                        # Zenject/Extenject依赖注入框架
+│   │                                  # 负责：
+│   │                                  # - 创建对象
+│   │                                  # - 管理依赖
+│   │                                  # - 模块解耦
+│   │
+│   └── OtherPlugins                   # 其他插件
+│                                      # DOTween
+│                                      # Cinemachine
+│                                      # Odin等
+│
+│
+├── _Project                           # 你的游戏项目主体
+│   │                                  # 自己写的全部内容放这里
+│
+│   │
+│   ├── Scripts                        # C#代码
+│   │
+│   │   ├── Core                       # 核心基础代码
+│   │   │                              # 所有模块都会使用
+│   │   │
+│   │   │   ├── Events                 # 全局事件系统
+│   │   │   │                          # 玩家死亡
+│   │   │   │                          # 拾取事件
+│   │   │   │
+│   │   │   ├── Interfaces             # 接口定义
+│   │   │   │                          # IService
+│   │   │   │                          # IInventory
+│   │   │   │
+│   │   │   ├── Extensions             # C#扩展方法
+│   │   │   │
+│   │   │   ├── Singleton              # 单例
+│   │   │   │
+│   │   │   ├── Constants              # 常量定义
+│   │   │   │                          # Layer
+│   │   │   │                          # Tag
+│   │   │   │                          # 网络配置
+│   │   │   │
+│   │   │   └── Utilities              # 工具类
+│   │   │
+│   │   │
+│   │   ├── Network                    # Mirror网络代码
+│   │   │                              # 只处理网络同步
+│   │   │                              # 不写游戏业务
+│   │   │
+│   │   │   ├── Managers               # 网络管理
+│   │   │   │                          # NetworkManager继承类
+│   │   │   │
+│   │   │   ├── Player                 # 玩家网络同步
+│   │   │   │                          # NetworkPlayer
+│   │   │   │                          # 玩家状态同步
+│   │   │   │
+│   │   │   ├── Items                  # 网络物品
+│   │   │   │                          # 拾取同步
+│   │   │   │                          # 生成销毁
+│   │   │   │
+│   │   │   ├── Commands               # 客户端请求服务器
+│   │   │   │                          # CmdXXX
+│   │   │   │
+│   │   │   ├── Messages               # 自定义消息
+│   │   │   │
+│   │   │   └── Sync                   # 同步数据
+│   │   │                              # SyncVar
+│   │   │                              # SyncList
+│   │   │
+│   │   │
+│   │   ├── Gameplay                   # 游戏逻辑
+│   │   │                              # 不依赖Mirror
+│   │   │                              # 可单独测试
+│   │   │
+│   │   │   ├── Player                 # 玩家逻辑
+│   │   │                               # 属性
+│   │   │                               # 状态
+│   │   │
+│   │   │
+│   │   ├── Services                   # 服务层
+│   │   │                              # 配合Zenject注入
+│   │   │
+│   │   │   ├── LoginService           # 登录
+│   │   │   ├── PlayerService          # 玩家数据
+│   │   │   ├── SaveService            # 存档
+│   │   │   ├── BackendService         # 调自己的服务器
+│   │   │   └── ConfigService          # 配置读取
+│   │   │
+│   │   │
+│   │   ├── Data                       # 数据结构
+│   │   │                              # 不放复杂逻辑
+│   │   │
+│   │   │   ├── Player                 # 玩家数据
+│   │   │   ├── Items                  # 物品数据
+│   │   │   ├── Network                # 网络DTO
+│   │   │   ├── Config                 # 配置数据
+│   │   │   └── Save                   # 保存数据
+│   │   │
+│   │   │
+│   │   ├── Room                       # 多房间系统
+│   │   │                              # 一服多房间时使用
+│   │   │
+│   │   │   ├── RoomManager            # 管理所有房间
+│   │   │   ├── GameRoom               # 单个房间
+│   │   │   └── RoomPlayerList         # 房间玩家
+│   │   │
+│   │   │
+│   │   ├── Server                     # Dedicated Server代码
+│   │   │                              # 服务端启动逻辑
+│   │   │
+│   │   │   ├── ServerBootstrap        # 服务端入口
+│   │   │   ├── ServerLogic             # 服务端逻辑
+│   │   │   └── ServerConfig            # 服务端配置
+│   │   │
+│   │   │
+│   │   ├── Client                     # 客户端专用代码
+│   │   │                              # 服务端不会使用
+│   │   │
+│   │   │   ├── Input                  # 输入
+│   │   │   ├── Camera                 # 摄像机
+│   │   │   └── Mobile                 # 手机适配
+│   │   │
+│   │   │
+│   │   ├── UI                         # UI代码
+│   │   │
+│   │   │   ├── Login                  # 登录界面
+│   │   │   ├── Lobby                  # 大厅
+│   │   │   ├── HUD                    # 游戏HUD
+│   │   │   ├── Inventory              # 背包界面
+│   │   │   └── Dialog                 # 对话
+│   │   │
+│   │   │
+│   │   ├── AI                         # AI系统
+│   │   │
+│   │   │   ├── NPC
+│   │   │   ├── FSM
+│   │   │   └── BehaviorTree
+│   │   │
+│   │   │
+│   │   ├── Installers                 # Zenject安装器
+│   │   │                              # 负责依赖绑定
+│   │   │
+│   │   │   ├── ProjectInstaller       # 全局对象
+│   │   │   ├── GameInstaller          # 游戏场景
+│   │   │   ├── ClientInstaller        # 客户端
+│   │   │   └── ServerInstaller        # 服务端
+│   │   │
+│   │   └── Editor                     # 编辑器工具
+│   │
+│   │
+│   ├── Prefabs                        # 预制体放这里
+│   │                                  # 游戏对象模板
+│   │
+│   │   ├── Player                     # 玩家Prefab
+│   │   ├── Network                    # Mirror网络Prefab
+│   │   ├── Items                      # 道具Prefab
+│   │   ├── NPC                        # NPC
+│   │   ├── Environment                # 场景物件
+│   │   └── UI                         # UI预制体
+│   │
+│   │
+│   ├── Scenes                         # Unity场景
+│   │
+│   │   ├── Bootstrap                  # 初始化
+│   │   ├── Login                      # 登录
+│   │   ├── Lobby                      # 大厅
+│   │   ├── Game                       # 游戏地图
+│   │   └── Test                       # 测试
+│   │
+│   │
+│   ├── ScriptableObjects              # Unity数据资产
+│   │                                  # 不写代码
+│   │
+│   │   ├── Items                      # 物品配置
+│   │   ├── Characters                 # 角色配置
+│   │   └── Maps                       # 地图配置
+│   │
+│   │
+│   ├── Materials                      # 项目材质
+│   │
+│   └── Animations                     # 动画资源
+│
+│
+├── Art                                 # 原始美术资源
+│   │                                  # 美术人员制作文件
+│   │
+│   ├── Models                          # 模型
+│   ├── Textures                        # 贴图
+│   └── Raw                             # 原始资源
+│
+│
+├── Audio                               # 音频资源
+│   ├── BGM
+│   ├── SFX
+│   └── Voice
+│
+│
+├── Resources                           # Unity Resources加载目录
+│
+│
+├── StreamingAssets                     # 外部数据
+│   │
+│   ├── Config                          # 配置文件
+│   └── Tables                          # Excel/JSON数据
+│
+│
+├── Addressables                        # 大型资源管理
+│
+│
+└── Tests                               # 自动测试
+    ├── Unit                            # 单元测试
+    └── Integration                     # 联调测试
