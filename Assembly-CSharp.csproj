@@ -36,9 +36,21 @@
     <ImplicitlyExpandDesignTimeFacades>false</ImplicitlyExpandDesignTimeFacades>
   </PropertyGroup>
   <ItemGroup>
-     <Compile Include="Assets\Test.cs" />
-     <None Include="Assets\Mirror\Readme.txt" />
-     <None Include="Assets\Mirror\Plugins\Mono.Cecil\License.txt" />
+     <Compile Include="Assets\_Project\Scripts\Services\LoginService\LoginService.cs" />
+     <Compile Include="Assets\_Project\Scripts\UI\Login\LoginPanel.cs" />
+     <Compile Include="Assets\_Project\Scripts\Server\ServerLogic\ServerLogic.cs" />
+     <Compile Include="Assets\_Project\Scripts\Network\Managers\ProjectNetworkManager.cs" />
+     <Compile Include="Assets\_Project\Scripts\Installers\ServerInstaller\ServerInstaller.cs" />
+     <Compile Include="Assets\_Project\Scripts\Server\ServerConfig\ServerConfig.cs" />
+     <Compile Include="Assets\_Project\Scripts\Data\Items\ItemData.cs" />
+     <Compile Include="Assets\_Project\Scripts\Client\ClientNetworkConnector.cs" />
+     <Compile Include="Assets\_Project\Scripts\Network\Player\NetworkPlayer.cs" />
+     <Compile Include="Assets\_Project\Scripts\Client\Input\Keyboard\NetworkPlayerMovement.cs" />
+     <Compile Include="Assets\_Project\Scripts\UI\Login\LoginView.cs" />
+     <Compile Include="Assets\_Project\Scripts\Server\ServerBootstrap\ServerBootstrap.cs" />
+     <None Include="Assets\分层架构注解.txt" />
+     <None Include="Assets\ThirdParty\Mirror\Readme.txt" />
+     <None Include="Assets\ThirdParty\Mirror\Plugins\Mono.Cecil\License.txt" />
     <Reference Include="UnityEngine">
         <HintPath>D:/Program Files/Unity/Editor/Data/Managed/UnityEngine/UnityEngine.dll</HintPath>
     </Reference>
@@ -228,32 +240,38 @@
     <Reference Include="UnityEditor">
         <HintPath>D:/Program Files/Unity/Editor/Data/Managed/UnityEditor.dll</HintPath>
     </Reference>
-    <Reference Include="Zenject.ReflectionBaking.Mono.Cecil">
-        <HintPath>D:/UnityWorkSpace/ColdChainManyPeople/Assets/Plugins/Zenject/OptionalExtras/ReflectionBaking/Lib/Zenject.ReflectionBaking.Mono.Cecil.dll</HintPath>
-    </Reference>
-    <Reference Include="Zenject.ReflectionBaking.Mono.Cecil.Mdb">
-        <HintPath>D:/UnityWorkSpace/ColdChainManyPeople/Assets/Plugins/Zenject/OptionalExtras/ReflectionBaking/Lib/Zenject.ReflectionBaking.Mono.Cecil.Mdb.dll</HintPath>
-    </Reference>
-    <Reference Include="Zenject.ReflectionBaking.Mono.Cecil.Pdb">
-        <HintPath>D:/UnityWorkSpace/ColdChainManyPeople/Assets/Plugins/Zenject/OptionalExtras/ReflectionBaking/Lib/Zenject.ReflectionBaking.Mono.Cecil.Pdb.dll</HintPath>
-    </Reference>
-    <Reference Include="Zenject.ReflectionBaking.Mono.Cecil.Rocks">
-        <HintPath>D:/UnityWorkSpace/ColdChainManyPeople/Assets/Plugins/Zenject/OptionalExtras/ReflectionBaking/Lib/Zenject.ReflectionBaking.Mono.Cecil.Rocks.dll</HintPath>
-    </Reference>
-    <Reference Include="Zenject-usage">
-        <HintPath>D:/UnityWorkSpace/ColdChainManyPeople/Assets/Plugins/Zenject/Source/Usage/Zenject-usage.dll</HintPath>
-    </Reference>
     <Reference Include="Mono.CecilX">
-        <HintPath>D:/UnityWorkSpace/ColdChainManyPeople/Assets/Mirror/Plugins/Mono.Cecil/Mono.CecilX.dll</HintPath>
+        <HintPath>D:/GitProject/ColdChainManyPeople/Assets/ThirdParty/Mirror/Plugins/Mono.Cecil/Mono.CecilX.dll</HintPath>
     </Reference>
     <Reference Include="Mono.CecilX.Mdb">
-        <HintPath>D:/UnityWorkSpace/ColdChainManyPeople/Assets/Mirror/Plugins/Mono.Cecil/Mono.CecilX.Mdb.dll</HintPath>
+        <HintPath>D:/GitProject/ColdChainManyPeople/Assets/ThirdParty/Mirror/Plugins/Mono.Cecil/Mono.CecilX.Mdb.dll</HintPath>
     </Reference>
     <Reference Include="Mono.CecilX.Pdb">
-        <HintPath>D:/UnityWorkSpace/ColdChainManyPeople/Assets/Mirror/Plugins/Mono.Cecil/Mono.CecilX.Pdb.dll</HintPath>
+        <HintPath>D:/GitProject/ColdChainManyPeople/Assets/ThirdParty/Mirror/Plugins/Mono.Cecil/Mono.CecilX.Pdb.dll</HintPath>
     </Reference>
     <Reference Include="Mono.CecilX.Rocks">
-        <HintPath>D:/UnityWorkSpace/ColdChainManyPeople/Assets/Mirror/Plugins/Mono.Cecil/Mono.CecilX.Rocks.dll</HintPath>
+        <HintPath>D:/GitProject/ColdChainManyPeople/Assets/ThirdParty/Mirror/Plugins/Mono.Cecil/Mono.CecilX.Rocks.dll</HintPath>
+    </Reference>
+    <Reference Include="Zenject.ReflectionBaking.Mono.Cecil">
+        <HintPath>D:/GitProject/ColdChainManyPeople/Assets/ThirdParty/Zenject/OptionalExtras/ReflectionBaking/Lib/Zenject.ReflectionBaking.Mono.Cecil.dll</HintPath>
+    </Reference>
+    <Reference Include="Zenject.ReflectionBaking.Mono.Cecil.Mdb">
+        <HintPath>D:/GitProject/ColdChainManyPeople/Assets/ThirdParty/Zenject/OptionalExtras/ReflectionBaking/Lib/Zenject.ReflectionBaking.Mono.Cecil.Mdb.dll</HintPath>
+    </Reference>
+    <Reference Include="Zenject.ReflectionBaking.Mono.Cecil.Pdb">
+        <HintPath>D:/GitProject/ColdChainManyPeople/Assets/ThirdParty/Zenject/OptionalExtras/ReflectionBaking/Lib/Zenject.ReflectionBaking.Mono.Cecil.Pdb.dll</HintPath>
+    </Reference>
+    <Reference Include="Zenject.ReflectionBaking.Mono.Cecil.Rocks">
+        <HintPath>D:/GitProject/ColdChainManyPeople/Assets/ThirdParty/Zenject/OptionalExtras/ReflectionBaking/Lib/Zenject.ReflectionBaking.Mono.Cecil.Rocks.dll</HintPath>
+    </Reference>
+    <Reference Include="Zenject-usage">
+        <HintPath>D:/GitProject/ColdChainManyPeople/Assets/ThirdParty/Zenject/Source/Usage/Zenject-usage.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEditor.iOS.Extensions.Xcode">
+        <HintPath>D:/Program Files/Unity/Editor/Data/PlaybackEngines/iOSSupport/UnityEditor.iOS.Extensions.Xcode.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEditor.iOS.Extensions.Common">
+        <HintPath>D:/Program Files/Unity/Editor/Data/PlaybackEngines/iOSSupport/UnityEditor.iOS.Extensions.Common.dll</HintPath>
     </Reference>
     <Reference Include="netstandard">
         <HintPath>D:/Program Files/Unity/Editor/Data/NetStandard/ref/2.0.0/netstandard.dll</HintPath>
@@ -601,34 +619,39 @@
         <HintPath>D:/Program Files/Unity/Editor/Data/NetStandard/compat/2.0.0/shims/netfx/System.Xml.Serialization.dll</HintPath>
     </Reference>
     <Reference Include="Unity.Timeline.Editor">
-        <HintPath>D:/UnityWorkSpace/ColdChainManyPeople/Library/ScriptAssemblies/Unity.Timeline.Editor.dll</HintPath>
+        <HintPath>D:/GitProject/ColdChainManyPeople/Library/ScriptAssemblies/Unity.Timeline.Editor.dll</HintPath>
     </Reference>
     <Reference Include="Unity.VSCode.Editor">
-        <HintPath>D:/UnityWorkSpace/ColdChainManyPeople/Library/ScriptAssemblies/Unity.VSCode.Editor.dll</HintPath>
+        <HintPath>D:/GitProject/ColdChainManyPeople/Library/ScriptAssemblies/Unity.VSCode.Editor.dll</HintPath>
     </Reference>
     <Reference Include="Unity.TextMeshPro.Editor">
-        <HintPath>D:/UnityWorkSpace/ColdChainManyPeople/Library/ScriptAssemblies/Unity.TextMeshPro.Editor.dll</HintPath>
+        <HintPath>D:/GitProject/ColdChainManyPeople/Library/ScriptAssemblies/Unity.TextMeshPro.Editor.dll</HintPath>
     </Reference>
     <Reference Include="UnityEngine.UI">
-        <HintPath>D:/UnityWorkSpace/ColdChainManyPeople/Library/ScriptAssemblies/UnityEngine.UI.dll</HintPath>
+        <HintPath>D:/GitProject/ColdChainManyPeople/Library/ScriptAssemblies/UnityEngine.UI.dll</HintPath>
     </Reference>
     <Reference Include="Unity.Timeline">
-        <HintPath>D:/UnityWorkSpace/ColdChainManyPeople/Library/ScriptAssemblies/Unity.Timeline.dll</HintPath>
+        <HintPath>D:/GitProject/ColdChainManyPeople/Library/ScriptAssemblies/Unity.Timeline.dll</HintPath>
     </Reference>
     <Reference Include="Unity.Rider.Editor">
-        <HintPath>D:/UnityWorkSpace/ColdChainManyPeople/Library/ScriptAssemblies/Unity.Rider.Editor.dll</HintPath>
+        <HintPath>D:/GitProject/ColdChainManyPeople/Library/ScriptAssemblies/Unity.Rider.Editor.dll</HintPath>
     </Reference>
     <Reference Include="Unity.VisualStudio.Editor">
-        <HintPath>D:/UnityWorkSpace/ColdChainManyPeople/Library/ScriptAssemblies/Unity.VisualStudio.Editor.dll</HintPath>
+        <HintPath>D:/GitProject/ColdChainManyPeople/Library/ScriptAssemblies/Unity.VisualStudio.Editor.dll</HintPath>
     </Reference>
     <Reference Include="Unity.TextMeshPro">
-        <HintPath>D:/UnityWorkSpace/ColdChainManyPeople/Library/ScriptAssemblies/Unity.TextMeshPro.dll</HintPath>
+        <HintPath>D:/GitProject/ColdChainManyPeople/Library/ScriptAssemblies/Unity.TextMeshPro.dll</HintPath>
     </Reference>
     <Reference Include="UnityEditor.UI">
-        <HintPath>D:/UnityWorkSpace/ColdChainManyPeople/Library/ScriptAssemblies/UnityEditor.UI.dll</HintPath>
+        <HintPath>D:/GitProject/ColdChainManyPeople/Library/ScriptAssemblies/UnityEditor.UI.dll</HintPath>
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="Mirror.Weaver.csproj">
+      <Project>{0cf030af-8ea6-afc1-41dd-975297fd2942}</Project>
+      <Name>Mirror.Weaver</Name>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
     <ProjectReference Include="Zenject-Editor.csproj">
       <Project>{642f026e-fd0a-16ee-c027-be757c6155ef}</Project>
       <Name>Zenject-Editor</Name>
@@ -637,31 +660,6 @@
     <ProjectReference Include="Extenject-Async.csproj">
       <Project>{bd643f62-41f3-ed51-6158-12b0a12048f7}</Project>
       <Name>Extenject-Async</Name>
-      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
-    </ProjectReference>
-    <ProjectReference Include="Zenject-ReflectionBaking-Editor.csproj">
-      <Project>{d705d582-9f3f-1297-ca92-8338fda662f6}</Project>
-      <Name>Zenject-ReflectionBaking-Editor</Name>
-      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
-    </ProjectReference>
-    <ProjectReference Include="Zenject-PoolMonitor-Editor.csproj">
-      <Project>{8be3da86-fd6c-653f-b43c-123983943324}</Project>
-      <Name>Zenject-PoolMonitor-Editor</Name>
-      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
-    </ProjectReference>
-    <ProjectReference Include="Zenject.csproj">
-      <Project>{086a2984-0270-3aab-da23-48ea6e3ad4ae}</Project>
-      <Name>Zenject</Name>
-      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
-    </ProjectReference>
-    <ProjectReference Include="Extenject-Addressable-Tests.csproj">
-      <Project>{e8d60563-e704-16e8-d59d-9e6c55ff663d}</Project>
-      <Name>Extenject-Addressable-Tests</Name>
-      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
-    </ProjectReference>
-    <ProjectReference Include="Mirror.Weaver.csproj">
-      <Project>{0cf030af-8ea6-afc1-41dd-975297fd2942}</Project>
-      <Name>Mirror.Weaver</Name>
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
     <ProjectReference Include="Mirror.Authenticators.csproj">
@@ -692,6 +690,11 @@
     <ProjectReference Include="Ninja.WebSockets.csproj">
       <Project>{2d792055-d528-5692-c7e5-9400e2c3e9f3}</Project>
       <Name>Ninja.WebSockets</Name>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+    <ProjectReference Include="Zenject-ReflectionBaking-Editor.csproj">
+      <Project>{d705d582-9f3f-1297-ca92-8338fda662f6}</Project>
+      <Name>Zenject-ReflectionBaking-Editor</Name>
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
     <ProjectReference Include="Mirror.Cloud.csproj">
@@ -727,6 +730,21 @@
     <ProjectReference Include="Mirror.Examples.Cloud.GUI.csproj">
       <Project>{2f7f7581-7205-b486-540a-e19fc603f145}</Project>
       <Name>Mirror.Examples.Cloud.GUI</Name>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+    <ProjectReference Include="Zenject-PoolMonitor-Editor.csproj">
+      <Project>{8be3da86-fd6c-653f-b43c-123983943324}</Project>
+      <Name>Zenject-PoolMonitor-Editor</Name>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+    <ProjectReference Include="Zenject.csproj">
+      <Project>{086a2984-0270-3aab-da23-48ea6e3ad4ae}</Project>
+      <Name>Zenject</Name>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+    <ProjectReference Include="Extenject-Addressable-Tests.csproj">
+      <Project>{e8d60563-e704-16e8-d59d-9e6c55ff663d}</Project>
+      <Name>Extenject-Addressable-Tests</Name>
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
   </ItemGroup>

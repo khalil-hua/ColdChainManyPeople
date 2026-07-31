@@ -32,7 +32,7 @@ Assets
 │
 ├── _Project                           # 你的游戏项目主体
 │   │                                  # 自己写的全部内容放这里
-│
+│   │
 │   │
 │   ├── Scripts                        # C#代码
 │   │
@@ -140,9 +140,8 @@ Assets
 │   │   ├── UI                         # UI代码
 │   │   │
 │   │   │   ├── Login                  # 登录界面
+│   │   │   ├── Common             # 通用
 │   │   │   ├── Lobby                  # 大厅
-│   │   │   ├── HUD                    # 游戏HUD
-│   │   │   ├── Inventory              # 背包界面
 │   │   │   └── Dialog                 # 对话
 │   │   │
 │   │   │
