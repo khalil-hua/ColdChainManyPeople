@@ -6,8 +6,8 @@ namespace ColdChain.Server
 {
     /// <summary>
     /// Dedicated Server 的可序列化默认配置，由 ServerInstaller 显示并保存在场景 Inspector 中。
-    /// 定义监听端口、最大连接数、服务端 Tick Rate 和 Editor 测试开关，并负责读取命令行中的
-    /// -port 与 -maxConnections 覆盖值以及执行范围校验，但不会直接修改 Mirror 或启动服务器。
+    /// 定义 TCP/WebSocket 监听端口、最大连接数、服务端 Tick Rate 和 Editor 测试开关，并负责读取
+    /// 命令行覆盖值及执行范围校验，但不会直接修改 Mirror 或启动服务器。
     /// </summary>
     [Serializable]
     public sealed class ServerConfig
@@ -17,17 +17,22 @@ namespace ColdChain.Server
         private int port = 7777;
 
         [SerializeField]
+        [Range(1, 65535)]
+        private int websocketPort = 7778;
+
+        [SerializeField]
         [Min(1)]
         private int maxConnections = 100;
 
         [SerializeField]
         [Min(1)]
-        private int tickRate = 30;
+        private int tickRate = 60;
 
         [SerializeField]
         private bool startInEditor = true;
 
         public int Port => port;
+        public int WebsocketPort => websocketPort;
         public int MaxConnections => maxConnections;
         public int TickRate => tickRate;
         public bool StartInEditor => startInEditor;
@@ -35,12 +40,28 @@ namespace ColdChain.Server
         public bool TryResolve(string[] arguments, out ResolvedServerConfig resolved, out string error)
         {
             int resolvedPort = port;
+            int resolvedWebsocketPort = websocketPort;
             int resolvedMaxConnections = maxConnections;
 
             if (!TryReadIntegerOption(arguments, "-port", ref resolvedPort, out error) ||
+                !TryReadIntegerOption(arguments, "-websocketPort", ref resolvedWebsocketPort, out error) ||
                 !TryReadIntegerOption(arguments, "-maxConnections", ref resolvedMaxConnections, out error))
             {
                 resolved = null;
+                return false;
+            }
+
+            if (resolvedWebsocketPort < 1 || resolvedWebsocketPort > 65535)
+            {
+                resolved = null;
+                error = $"WebSocket port {resolvedWebsocketPort} is outside the valid range 1-65535.";
+                return false;
+            }
+
+            if (resolvedWebsocketPort == resolvedPort)
+            {
+                resolved = null;
+                error = "TCP and WebSocket ports must be different.";
                 return false;
             }
 
@@ -65,7 +86,11 @@ namespace ColdChain.Server
                 return false;
             }
 
-            resolved = new ResolvedServerConfig(resolvedPort, resolvedMaxConnections, tickRate);
+            resolved = new ResolvedServerConfig(
+                resolvedPort,
+                resolvedWebsocketPort,
+                resolvedMaxConnections,
+                tickRate);
             error = null;
             return true;
         }
@@ -118,19 +143,21 @@ namespace ColdChain.Server
 
     /// <summary>
     /// ServerConfig 完成默认值合并、命令行覆盖和合法性校验后生成的只读运行时配置。
-    /// ServerBootstrap 只使用该对象配置 Mirror 和 Telepathy，确保服务器启动阶段接收到的
-    /// 端口、最大连接数与 Tick Rate 已经确定且通过校验。
+    /// ServerBootstrap 只使用该对象配置 Mirror 与底层传输，确保服务器启动阶段接收到的
+    /// TCP/WebSocket 端口、最大连接数与 Tick Rate 已经确定且通过校验。
     /// </summary>
     public sealed class ResolvedServerConfig
     {
-        public ResolvedServerConfig(int port, int maxConnections, int tickRate)
+        public ResolvedServerConfig(int port, int websocketPort, int maxConnections, int tickRate)
         {
             Port = port;
+            WebsocketPort = websocketPort;
             MaxConnections = maxConnections;
             TickRate = tickRate;
         }
 
         public int Port { get; }
+        public int WebsocketPort { get; }
         public int MaxConnections { get; }
         public int TickRate { get; }
     }

@@ -1,273 +1,172 @@
-# Delay Test Demo 项目状态总结
+# Delay Test Demo 当前状态
 
-## 1. 项目目标
+## 1. 当前目标
 
-本阶段目标是在 Unity 项目中基于 Mirror 和 Zenject 搭建一个可独立运行的 Windows Dedicated Server，用最小的多人移动 Demo 验证以下能力：
+项目继续使用 Unity 2020.1.0f1、Mirror 和 Zenject 构建 Windows Dedicated Server 多人漫游 Demo。
 
-- 服务端以纯 `ServerOnly` 模式运行，不使用 Mirror Host 模式。
-- 多个客户端可以通过 TCP 连接同一个独立服务端。
-- 服务端为每个连接创建独立的网络玩家。
-- 玩家连接 ID、生成与销毁状态能够正确同步。
-- 每个客户端只能控制自己的胶囊体，并能看到其他客户端的位置变化。
-- 为后续登录、Lobby、房间、正式移动同步和服务端权威玩法建立基础架构。
+原有“客户端直接修改 Transform + 客户端权威 NetworkTransform”的延迟测试实现已经移除。当前版本改为：
 
-当前 Dedicated Server 的启动、监听、客户端连接、玩家生成和断开流程已经验证成功。移动测试中，两个客户端表现流畅，但连接三个及以上客户端后，远端玩家移动出现延迟和卡顿，后续需要重点处理同步频率与插值策略。
+- Dedicated Server 仍以纯 `ServerOnly` 模式运行，不创建 Host 本地客户端。
+- 服务端权威处理玩家移动，客户端只发送移动输入、yaw、pitch 和输入序号。
+- 本地玩家进行即时预测和权威位置纠偏。
+- 远端玩家使用带时间戳的快照缓冲插值位置与水平旋转。
+- 每名本地玩家使用自己预制体内的第一/第三人称相机。
+- PC、WebGL、Android 和 iOS 共用统一输入结构。
+- 服务端同时监听 Telepathy TCP 和 WebSocket，WebGL 不再依赖不可用的原生 TCP Socket。
+- 提供经过服务端距离、方向和遮挡校验的最小网络物品拾取流程。
 
-## 2. 技术栈
+## 2. 技术与运行参数
 
 | 类型 | 当前使用 |
 | --- | --- |
 | 游戏引擎 | Unity 2020.1.0f1 |
 | 开发语言 | C# 7.3 / .NET 4.x |
 | 网络框架 | Mirror 旧版本 |
-| 传输层 | TelepathyTransport，TCP |
+| 桌面/移动传输 | TelepathyTransport，TCP `7777` |
+| WebGL 传输 | WebsocketTransport，WebSocket `7778` |
+| 组合传输 | Mirror `MultiplexTransport` |
 | 依赖注入 | Zenject / Extenject |
-| 服务端平台 | Windows x86_64 Server Build |
-| 脚本后端 | Mono |
-| 测试输入 | Unity Legacy Input，WASD/方向键 |
-| 玩家同步 | Mirror `NetworkTransform`，客户端权威 |
+| 服务端平台 | Windows x86_64 Server Build，Mono |
+| 输入 | Unity Legacy Input + 运行时 UGUI 移动控件 |
+| 服务端 Tick Rate | `60Hz` |
+| 输入上传频率 | `20Hz` |
+| 权威快照频率 | `20Hz` |
+| 远端插值延迟 | `0.1` 秒 |
+| 玩家速度 | `4m/s` |
 
-当前 Telepathy 默认配置：
+Telepathy 保持 No Delay 开启，Server/Client Max Receives Per Tick 分别为 `10000` 和 `1000`。
 
-- Port：`7777`
-- No Delay：开启
-- Server Max Receives Per Tick：`10000`
-- Client Max Receives Per Tick：`1000`
+## 3. 玩家预制体与控制
 
-当前移动同步配置：
-
-- NetworkTransform Client Authority：开启
-- NetworkTransform Sync Interval：`0.1` 秒，即约 10Hz
-- 服务端 Tick Rate：`30Hz`
-- 玩家移动速度：`4`
-
-## 3. 当前架构设计
-
-### 3.1 目录分层
-
-项目业务代码放在 `Assets/_Project`，Mirror 和 Zenject 保留在 `Assets/ThirdParty`，避免业务代码直接修改第三方插件。
-
-主要职责划分：
-
-- `Scripts/Network`：Mirror 网络连接、网络玩家和同步入口，不放具体游戏业务。
-- `Scripts/Server`：Dedicated Server 启动、运行配置和服务端事件逻辑。
-- `Scripts/Client`：测试客户端连接、输入和本地玩家控制。
-- `Scripts/Installers`：Zenject 场景依赖绑定。
-- `Prefabs/Network`：共享 NetworkManager 和 Transport 预制体。
-- `Prefabs/Player`：客户端与服务端共享的网络玩家预制体。
-- `Scenes`：独立服务端场景和客户端联调场景。
-
-### 3.2 服务端启动流程
+`NetworkPlayer.prefab` 当前主要结构：
 
 ```text
-DedicatedServer 场景
-    ↓
-SceneContext
-    ↓
-ServerInstaller 注册依赖
-    ↓
+NetworkPlayer
+├─ CharacterController
+├─ NetworkIdentity / NetworkPlayer
+├─ PlayerMotor
+├─ CrossPlatformPlayerInput
+├─ PlayerCameraController
+├─ NetworkPlayerMotor
+├─ PlayerInteractionNetwork
+├─ VisualRoot
+└─ ViewPivot
+   └─ PlayerCamera + AudioListener
+```
+
+相机和 AudioListener 默认禁用，只有 `OnStartLocalPlayer` 对应的实例会启用。第一人称时只在本机隐藏自己的 `VisualRoot`；远端玩家仍能看到该胶囊体。
+
+### 3.1 PC 与 WebGL
+
+- WASD/方向键：移动。
+- 按住鼠标右键：锁定鼠标并旋转视角。
+- `E`：交互/拾取。
+- `V`：切换第一、第三人称。
+- 失去焦点、松开右键或 WebGL 中按 Esc 后释放鼠标锁定；再次右键可重新获取。
+
+### 3.2 Android 与 iOS
+
+- 左下角固定圆形摇杆：移动。
+- 非摇杆和按钮区域拖动：旋转视角。
+- 右下角“交互”：拾取物品。
+- 右下角“切换”：切换第一、第三人称。
+- 触摸按 fingerId 分流，允许一只手移动、另一只手旋转。
+- UI 使用 Canvas Scaler 和 `Screen.safeArea` 适配不同屏幕。
+
+移动端控件由本地玩家在运行时创建，桌面、WebGL、远端玩家和 Dedicated Server 不创建移动 UI。
+
+## 4. 权威移动与同步
+
+移动链路：
+
+```text
+本地输入
+  → 本地 CharacterController 立即预测
+  → 20Hz Command 上传 Move/Yaw/Pitch/Sequence
+  → 服务端校验并使用 CharacterController 执行移动
+  → 20Hz ClientRpc 广播 Position/Yaw/Sequence/ServerTime
+  → 本地所有者纠偏，远端玩家快照插值
+```
+
+服务端校验：
+
+- 拒绝 NaN、Infinity 和过期/重复输入序号。
+- 将移动向量长度限制到 `1`。
+- yaw 归一化到 `0～360`，pitch 限制到 `-80～80`。
+- `0.25` 秒未收到输入时停止水平移动。
+
+本地纠偏：
+
+- 误差小于 `0.05m` 时忽略。
+- `0.05m～2m` 时在约 `0.1s` 内平滑修正。
+- 误差达到 `2m` 时立即设置到权威位置。
+
+玩家根节点只同步水平 yaw。pitch 用于本地相机和服务端交互射线，不会使远端胶囊体上下倾倒。
+
+## 5. 测试世界与拾取
+
+`DemoTestWorld.prefab` 同时放入 Dedicated Server 和客户端测试场景，提供一致的地面与相机碰撞墙。
+
+服务端启动后由 `NetworkPickupSpawner` 生成三个已注册的 `NetworkPickup.prefab`。客户端按交互键时只提交目标 `netId`，服务端会重新验证：
+
+- 目标仍存在且是可拾取网络物品。
+- 物品到玩家权威眼睛位置不超过约 `3m`。
+- 玩家最近一次合法 yaw/pitch 对应的射线首先命中该物品，没有被墙体或其他对象遮挡。
+
+验证成功后服务端通过 `NetworkServer.Destroy` 销毁物品。并发拾取只会有一个请求成功。本阶段不包含背包 UI、持久化或数据库写入。
+
+## 6. 网络与服务端启动
+
+`NetworkRoot.prefab` 当前包含：
+
+- `TelepathyTransport`：TCP `7777`。
+- `WebsocketTransport`：WebSocket `7778`。
+- `MultiplexTransport`：服务端同时监听两个传输；客户端按平台选择首个可用传输。
+- `ProjectNetworkManager`：保持默认玩家创建和服务端事件转发。
+- `NetworkPickupSpawner`：仅在服务端生成测试物品。
+
+服务端仍由 Zenject 创建 `ServerBootstrap`，唯一启动调用为：
+
+```text
 ServerBootstrap.Initialize()
-    ↓
-校验场景和玩家预制体
-    ↓
-读取 Inspector 默认配置
-    ↓
-解析 -port / -maxConnections 命令行参数
-    ↓
-配置 Telepathy 与 ProjectNetworkManager
-    ↓
-ProjectNetworkManager.StartServer()
+  → 校验 NetworkManager 与三个 Transport
+  → 解析配置
+  → 配置 TCP/WebSocket 端口、最大连接数和 Tick Rate
+  → Transport.activeTransport = MultiplexTransport
+  → ProjectNetworkManager.StartServer()
 ```
 
-`ServerBootstrap` 是唯一的服务端启动入口。Dedicated Build 中不会通过 Mirror 默认 `Start()` 重复启动，也不会调用 `StartHost()` 创建本地客户端。
+支持命令行覆盖：
 
-### 3.3 网络事件与业务解耦
-
-`ProjectNetworkManager` 继承 Mirror `NetworkManager`，保留默认玩家创建流程，并把以下服务端事件转发给 `ServerLogic`：
-
-- 服务端启动和停止。
-- 客户端连接和断开。
-- 网络玩家创建完成。
-- 网络错误。
-
-`ServerLogic` 只处理服务端业务事件和日志，不直接负责 Transport 初始化。释放时会解除事件订阅，避免场景重载后重复回调。
-
-### 3.4 玩家生成与移动
-
-`NetworkPlayer` 通过 `SyncVar` 同步服务端连接 ID。Mirror 默认 `OnServerAddPlayer` 使用 `NetworkPlayer.prefab` 为每个连接生成玩家。
-
-移动流程：
-
-```text
-本地客户端 NetworkPlayerMovement
-    ↓
-仅 isLocalPlayer 读取 WASD/方向键
-    ↓
-修改本地 Transform
-    ↓
-客户端权威 NetworkTransform
-    ↓
-Telepathy TCP 上传服务端
-    ↓
-服务端转发给其他观察者客户端
-    ↓
-远端 NetworkTransform 插值显示
-```
-
-该方案适合快速验证网络链路，但客户端直接控制坐标，不适合作为正式游戏中的防作弊移动方案。
-
-### 3.5 场景与预制体
-
-当前已经创建：
-
-- `Assets/_Project/Prefabs/Network/NetworkRoot.prefab`
-  - `ProjectNetworkManager`
-  - `TelepathyTransport`
-- `Assets/_Project/Prefabs/Player/NetworkPlayer.prefab`
-  - Capsule
-  - `NetworkIdentity`
-  - `NetworkPlayer`
-  - `NetworkTransform`
-  - `NetworkPlayerMovement`
-- `Assets/_Project/Scenes/DedicatedServer.unity`
-  - `SceneContext`
-  - `ServerInstaller`
-  - NetworkRoot
-  - 四个 `NetworkStartPosition`
-- `Assets/_Project/Scenes/NetworkClientTest.unity`
-  - NetworkRoot
-  - `ClientNetworkConnector`
-  - Camera 和 Light
-
-当前 Build Settings 启用的是 `NetworkClientTest.unity`。重新构建 Dedicated Server 前，需要将 Build Settings 切换为只启用 `DedicatedServer.unity`，并勾选 `Server Build`。
-
-## 4. 已完成事项
-
-- 完成 Windows Dedicated Server 基础架构。
-- 服务端只调用 `StartServer()`，没有 Host 启动逻辑。
-- 完成 Zenject 服务端依赖注册和生命周期管理。
-- 支持 Inspector 默认配置：
-  - Port：`7777`
-  - Max Connections：`100`
-  - Tick Rate：`30`
-  - Start In Editor
-- 支持命令行覆盖：
-  - `-port`
-  - `-maxConnections`
-- 完成服务端配置合法性校验。
-- 完成服务端启动、停止、连接、断开、玩家生成和错误日志。
-- 完成共享 NetworkPlayer 及连接 ID 同步。
-- 完成测试客户端自动连接组件。
-- 完成客户端本地玩家 WASD/方向键移动。
-- 完成 NetworkTransform 客户端权威位置同步。
-- 已实测服务端成功监听 `7777`。
-- 已实测客户端连接后服务端生成对应玩家。
-- 已实测客户端断开后服务端收到断开事件。
-- 已实测两个客户端之间的位置同步基本流畅。
-- 已为当前新增类补充详细的类级中文 XML 注释。
-
-已验证的典型服务端日志流程：
-
-```text
-[DedicatedServer] Starting TCP server...
-Server: listening port=7777
-[DedicatedServer] Mirror server started in ServerOnly mode.
-[DedicatedServer] Client connected.
-[NetworkPlayer] Server spawned player.
-[DedicatedServer] Player added.
-[DedicatedServer] Client disconnected.
-```
-
-## 5. 未完成事项
-
-### 5.1 延迟与卡顿
-
-- 三个及以上客户端连接后，远端胶囊体移动出现延迟和卡顿。
-- 尚未记录各客户端的实时 FPS、RTT、RTT 波动和消息吞吐量。
-- 尚未确认问题主要来自：
-  - 旧版 NetworkTransform 的简单插值算法。
-  - 10Hz 同步频率过低。
-  - 30Hz 服务端 Tick Rate。
-  - 多个客户端在同一台机器运行造成的帧率下降。
-  - Telepathy TCP 的队头阻塞和可靠消息抖动。
-- 尚未实施推荐的 `60Hz Tick Rate + 0.05 秒同步间隔` 对比测试。
-- 尚未实现自定义快照缓冲、插值或预测方案。
-
-当前配置下，Telepathy 每帧消息处理上限远高于三个客户端产生的消息量，因此暂时没有证据表明问题由消息上限或服务端最大连接数造成。
-
-### 5.2 正式游戏功能
-
-- 未实现服务端权威移动和位置合法性校验。
-- 未实现速度检测、瞬移检测和防作弊。
-- 未实现登录认证和连接鉴权。
-- 未实现 Lobby、房间及房间玩家管理。
-- 未实现游戏场景切换。
-- 未实现玩家断线重连和状态恢复。
-- 未实现数据库、存档或后端服务。
-- 未实现正式客户端 UI、地址输入和连接状态提示。
-- 未实现网络性能统计、监控与压力测试工具。
-- 未升级 Mirror，也未引入 KCP 或其他非 TCP Transport。
-
-## 6. 下一步开发计划
-
-### 第一阶段：建立性能基线
-
-1. 在客户端显示或记录：
-   - 当前 FPS。
-   - `NetworkTime.rtt`。
-   - `NetworkTime.rttSd`。
-   - 当前连接状态。
-2. 分别测试：
-   - 1 个服务端 + 2 个客户端。
-   - 1 个服务端 + 3 个客户端。
-   - 1 个服务端 + 5 个客户端。
-3. 区分同机多开测试与不同机器测试，确认是否存在客户端帧率争抢。
-4. 记录静止、单人移动和多人同时移动三种场景的数据。
-
-### 第二阶段：调整现有 Mirror 参数
-
-1. 将 `ServerInstaller` 的 Tick Rate 从 `30` 调整为 `60`。
-2. 将 `NetworkPlayer.prefab` 上 NetworkTransform 的 Sync Interval 从 `0.1` 调整为 `0.05`。
-3. 保持 Client Authority 和 Telepathy No Delay 开启。
-4. 重新构建服务端与全部客户端。
-5. 使用第一阶段相同测试场景进行对比，确认卡顿、RTT 和 CPU 占用是否改善。
-
-### 第三阶段：替换旧 NetworkTransform 插值
-
-如果参数调整后 RTT 较低、FPS稳定但远端移动仍卡顿，则：
-
-1. 移除测试玩家上的旧版 NetworkTransform。
-2. 实现自定义位置快照同步组件。
-3. 本地玩家按固定频率发送位置或输入。
-4. 服务端保存并广播带时间信息的位置快照。
-5. 远端客户端使用快照缓冲和 `SmoothDamp`/时间插值显示。
-6. 对丢包、突发延迟和长时间无更新设置追赶与瞬移阈值。
-
-### 第四阶段：转向正式服务端权威玩法
-
-1. 客户端只上传移动输入，不直接决定最终坐标。
-2. 服务端校验并执行移动。
-3. 服务端广播权威位置，客户端进行预测和回滚/纠正。
-4. 加入登录鉴权、Lobby 和房间系统。
-5. 根据目标人数评估升级 Mirror 以及改用 KCP 等更适合实时移动的 Transport。
-
-## 7. 构建与运行备忘
-
-Dedicated Server 构建设置：
-
-- Platform：PC, Mac & Linux Standalone
-- Target Platform：Windows
-- Architecture：x86_64
-- Server Build：开启
-- Scripting Backend：Mono
-- Development Build：关闭
-- Script Debugging：关闭
-- Build Settings 中只启用 `DedicatedServer.unity`
+- `-port`：TCP 端口，默认 `7777`。
+- `-websocketPort`：WebSocket 端口，默认 `7778`。
+- `-maxConnections`：最大连接数，默认 `100`。
 
 运行示例：
 
 ```powershell
-.\ColdChainServer.exe -batchmode -nographics -port 7777 -maxConnections 100 -logFile server.log
+.\ColdChainServer.exe -batchmode -nographics -port 7777 -websocketPort 7778 -maxConnections 100 -logFile server.log
 ```
 
-Unity Server Build 不是单文件程序。部署时必须同时保留 EXE、`ColdChainServer_Data`、`UnityPlayer.dll` 及构建产生的其他依赖文件。
+本地 HTTP WebGL 可以使用 `ws://`。正式 HTTPS 页面必须由部署环境通过反向代理或证书提供 `wss://`；TLS 终止不在当前 Demo 代码范围内。
+
+## 7. 已移除的旧实现
+
+- 已删除 `Scripts/Client/Input/Keyboard/NetworkPlayerMovement.cs` 及对应 `.meta`。
+- 已从玩家预制体移除旧版客户端权威 `NetworkTransform`。
+- 已移除 `NetworkClientTest.unity` 中固定的 Main Camera 和 AudioListener。
+- `ClientNetworkConnector`、`ServerInstaller` 和 `ServerBootstrap` 不再把 Telepathy 当作唯一活动 Transport。
+- 未修改或删除 `Assets/ThirdParty` 中的 Mirror、Zenject 源码。
+
+## 8. 后续验证
+
+需要在 Unity 内完成以下人工联调：
+
+1. Dedicated Server + 2、3、5 个客户端的移动与旋转同步。
+2. Windows TCP 客户端和 WebGL WebSocket 客户端同时连接同一服务端。
+3. Android/iOS 双指移动、转向和 Safe Area 显示。
+4. 第一/第三人称切换与第三人称墙体碰撞。
+5. 多人同时拾取、超距离拾取和遮挡拾取。
+6. 记录各客户端 FPS、`NetworkTime.rtt`、`NetworkTime.rttSd` 和远端移动观感。
+
+Unity Server Build 仍不是单文件程序。部署时必须保留 EXE、`ColdChainServer_Data`、`UnityPlayer.dll` 及构建产生的其他依赖文件。

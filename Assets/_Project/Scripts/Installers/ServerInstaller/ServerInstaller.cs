@@ -2,6 +2,7 @@ using System;
 using ColdChain.Networking;
 using ColdChain.Server;
 using Mirror;
+using Mirror.Websocket;
 using UnityEngine;
 using Zenject;
 
@@ -9,7 +10,7 @@ namespace ColdChain.Installers
 {
     /// <summary>
     /// DedicatedServer 场景的 Zenject 依赖安装器。
-    /// 负责校验并绑定场景中的 ProjectNetworkManager、TelepathyTransport 和 ServerConfig，
+    /// 负责校验并绑定场景中的 ProjectNetworkManager、底层 Transport 和 ServerConfig，
     /// 同时以单例方式注册 ServerLogic 与 ServerBootstrap，使服务端启动、事件处理和销毁流程
     /// 统一由 SceneContext 管理，而不依赖全局静态入口或 Host 模式。
     /// </summary>
@@ -19,7 +20,13 @@ namespace ColdChain.Installers
         private ProjectNetworkManager networkManager;
 
         [SerializeField]
-        private TelepathyTransport transport;
+        private TelepathyTransport telepathyTransport;
+
+        [SerializeField]
+        private WebsocketTransport websocketTransport;
+
+        [SerializeField]
+        private MultiplexTransport multiplexTransport;
 
         [SerializeField]
         private ServerConfig config = new ServerConfig();
@@ -31,9 +38,19 @@ namespace ColdChain.Installers
                 networkManager = FindObjectOfType<ProjectNetworkManager>();
             }
 
-            if (transport == null && networkManager != null)
+            if (telepathyTransport == null && networkManager != null)
             {
-                transport = networkManager.GetComponent<TelepathyTransport>();
+                telepathyTransport = networkManager.GetComponent<TelepathyTransport>();
+            }
+
+            if (websocketTransport == null && networkManager != null)
+            {
+                websocketTransport = networkManager.GetComponent<WebsocketTransport>();
+            }
+
+            if (multiplexTransport == null && networkManager != null)
+            {
+                multiplexTransport = networkManager.GetComponent<MultiplexTransport>();
             }
         }
 
@@ -45,10 +62,22 @@ namespace ColdChain.Installers
                     "ServerInstaller requires a ProjectNetworkManager reference.");
             }
 
-            if (transport == null)
+            if (telepathyTransport == null)
             {
                 throw new InvalidOperationException(
                     "ServerInstaller requires a TelepathyTransport reference.");
+            }
+
+            if (websocketTransport == null)
+            {
+                throw new InvalidOperationException(
+                    "ServerInstaller requires a WebsocketTransport reference.");
+            }
+
+            if (multiplexTransport == null)
+            {
+                throw new InvalidOperationException(
+                    "ServerInstaller requires a MultiplexTransport reference.");
             }
 
             if (config == null)
@@ -58,7 +87,9 @@ namespace ColdChain.Installers
             }
 
             Container.BindInstance(networkManager).AsSingle();
-            Container.BindInstance(transport).AsSingle();
+            Container.BindInstance(telepathyTransport).AsSingle();
+            Container.BindInstance(websocketTransport).AsSingle();
+            Container.BindInstance(multiplexTransport).AsSingle();
             Container.BindInstance(config).AsSingle();
             Container.Bind<ServerLogic>().AsSingle();
             Container.BindInterfacesAndSelfTo<ServerBootstrap>().AsSingle().NonLazy();

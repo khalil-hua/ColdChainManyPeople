@@ -1,6 +1,7 @@
 using System;
 using ColdChain.Networking;
 using Mirror;
+using Mirror.Websocket;
 using UnityEngine;
 using Zenject;
 
@@ -9,13 +10,15 @@ namespace ColdChain.Server
     /// <summary>
     /// Dedicated Server 的唯一启动入口，由 Zenject 通过 IInitializable 生命周期自动执行。
     /// 负责校验场景网络组件和玩家预制体、解析 Inspector 默认配置及命令行覆盖参数，
-    /// 配置 Mirror 与 Telepathy 后只调用 StartServer 启动纯服务端；容器销毁或程序退出时，
+    /// 配置 Mirror、Telepathy 与 WebSocket 后只调用 StartServer 启动纯服务端；容器销毁或程序退出时，
     /// 负责安全停止服务端并解除 ServerLogic 注册的网络事件。
     /// </summary>
     public sealed class ServerBootstrap : IInitializable, IDisposable
     {
         private readonly ProjectNetworkManager networkManager;
-        private readonly TelepathyTransport transport;
+        private readonly TelepathyTransport telepathyTransport;
+        private readonly WebsocketTransport websocketTransport;
+        private readonly MultiplexTransport multiplexTransport;
         private readonly ServerConfig config;
         private readonly ServerLogic serverLogic;
 
@@ -24,12 +27,16 @@ namespace ColdChain.Server
 
         public ServerBootstrap(
             ProjectNetworkManager networkManager,
-            TelepathyTransport transport,
+            TelepathyTransport telepathyTransport,
+            WebsocketTransport websocketTransport,
+            MultiplexTransport multiplexTransport,
             ServerConfig config,
             ServerLogic serverLogic)
         {
             this.networkManager = networkManager;
-            this.transport = transport;
+            this.telepathyTransport = telepathyTransport;
+            this.websocketTransport = websocketTransport;
+            this.multiplexTransport = multiplexTransport;
             this.config = config;
             this.serverLogic = serverLogic;
         }
@@ -76,8 +83,9 @@ namespace ColdChain.Server
             try
             {
                 Debug.Log(
-                    $"[DedicatedServer] Starting TCP server. " +
-                    $"Port={resolved.Port}, MaxConnections={resolved.MaxConnections}, " +
+                    $"[DedicatedServer] Starting TCP/WebSocket server. " +
+                    $"TcpPort={resolved.Port}, WebSocketPort={resolved.WebsocketPort}, " +
+                    $"MaxConnections={resolved.MaxConnections}, " +
                     $"TickRate={resolved.TickRate}.");
 
                 networkManager.StartServer();
@@ -109,9 +117,21 @@ namespace ColdChain.Server
                 return false;
             }
 
-            if (transport == null)
+            if (telepathyTransport == null)
             {
                 Debug.LogError("[DedicatedServer] TelepathyTransport reference is missing.");
+                return false;
+            }
+
+            if (websocketTransport == null)
+            {
+                Debug.LogError("[DedicatedServer] WebsocketTransport reference is missing.");
+                return false;
+            }
+
+            if (multiplexTransport == null)
+            {
+                Debug.LogError("[DedicatedServer] MultiplexTransport reference is missing.");
                 return false;
             }
 
@@ -143,8 +163,9 @@ namespace ColdChain.Server
             networkManager.maxConnections = resolved.MaxConnections;
             networkManager.serverTickRate = resolved.TickRate;
 
-            transport.port = (ushort)resolved.Port;
-            Transport.activeTransport = transport;
+            telepathyTransport.port = (ushort)resolved.Port;
+            websocketTransport.port = resolved.WebsocketPort;
+            Transport.activeTransport = multiplexTransport;
             Application.runInBackground = true;
         }
 

@@ -150,8 +150,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 41f84591ce72545258ea98cb7518d8b9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!4 &414281421
 Transform:
   m_ObjectHideFlags: 0
@@ -166,6 +166,19 @@ Transform:
   m_Father: {fileID: 0}
   m_RootOrder: 6
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &2000000002
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 6100000000000000002, guid: 3d401356a5c446ffbd698020ee190137, type: 3}
+      propertyPath: m_RootOrder
+      value: 6
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 3d401356a5c446ffbd698020ee190137, type: 3}
 --- !u!1 &451310639
 GameObject:
   m_ObjectHideFlags: 0
@@ -193,12 +206,15 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 444a13b5560f4b96b826fdef26a1f56f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  m_Name:
+  m_EditorClassIdentifier:
   networkManager: {fileID: 670725232}
-  transport: {fileID: 670725231}
+  telepathyTransport: {fileID: 670725231}
+  websocketTransport: {fileID: 670725233}
+  multiplexTransport: {fileID: 670725234}
   config:
     port: 7777
+    websocketPort: 7778
     maxConnections: 100
     tickRate: 60
     startInEditor: 1
@@ -338,6 +354,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ea88fcc47ddd45639c7d0510af09edb3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &670725233 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5100000000000000001, guid: ac40189948714ac44a04640a3cafa4bd, type: 3}
+  m_PrefabInstance: {fileID: 670725230}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f039183eda8945448b822a77e2a9d0e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &670725234 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5100000000000000002, guid: ac40189948714ac44a04640a3cafa4bd, type: 3}
+  m_PrefabInstance: {fileID: 670725230}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 929e3234c7db540b899f00183fc2b1fe, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!1 &1142518149
 GameObject:
   m_ObjectHideFlags: 0
