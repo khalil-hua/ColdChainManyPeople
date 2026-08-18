@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 4100000000000000005}
   - component: {fileID: 4100000000000000006}
   - component: {fileID: 4100000000000000007}
+  - component: {fileID: 4100000000000000008}
   m_Layer: 0
   m_Name: NetworkPickup
   m_TagString: Untagged
@@ -21,6 +22,20 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &4100000000000000008
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4100000000000000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1d7a4a7aa754fa19585ef3f9440c301, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  syncMode: 0
+  syncInterval: 0.1
 --- !u!4 &4100000000000000002
 Transform:
   m_ObjectHideFlags: 0

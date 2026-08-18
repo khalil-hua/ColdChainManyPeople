@@ -14,7 +14,24 @@ namespace ColdChain.Networking
         [SerializeField]
         private int connectionId = -1;
 
+        [SyncVar]
+        [SerializeField]
+        private string playerId = string.Empty;
+
+        [SyncVar]
+        [SerializeField]
+        private string playerName = string.Empty;
+
         public int ConnectionId => connectionId;
+        public string PlayerId => playerId;
+        public string PlayerName => playerName;
+
+        [Server]
+        public void ConfigureIdentity(string id, string displayName)
+        {
+            playerId = id ?? string.Empty;
+            playerName = displayName ?? string.Empty;
+        }
 
         public override void OnStartServer()
         {
@@ -27,7 +44,7 @@ namespace ColdChain.Networking
             }
 
             connectionId = connectionToClient.connectionId;
-            gameObject.name = $"NetworkPlayer [Connection {connectionId}]";
+            gameObject.name = $"NetworkPlayer [{playerName}, Connection {connectionId}]";
             Debug.Log($"[NetworkPlayer] Server spawned player for connection {connectionId}.");
         }
 
@@ -35,14 +52,16 @@ namespace ColdChain.Networking
         {
             base.OnStartClient();
 
-            gameObject.name = $"NetworkPlayer [Connection {connectionId}]";
-            Debug.Log($"[NetworkPlayer] Client spawned player for connection {connectionId}.");
+            gameObject.name = $"NetworkPlayer [{playerName}, Connection {connectionId}]";
+            Debug.Log(
+                $"[NetworkPlayer] Client spawned player. NetId={netId}, " +
+                $"Connection={connectionId}, IsLocal={isLocalPlayer}, HasAuthority={hasAuthority}.");
         }
 
         public override void OnStartLocalPlayer()
         {
             base.OnStartLocalPlayer();
-            Debug.Log($"[NetworkPlayer] Local player is connection {connectionId}.");
+            Debug.Log($"[NetworkPlayer] Local player ready. NetId={netId}, Connection={connectionId}.");
         }
     }
 }

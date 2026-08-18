@@ -1,4 +1,5 @@
 using System;
+using ColdChain.Rooms;
 using Mirror;
 using UnityEngine;
 
@@ -52,12 +53,13 @@ namespace ColdChain.Networking
 
         public override void OnServerAddPlayer(NetworkConnection connection)
         {
-            base.OnServerAddPlayer(connection);
+            // 房间系统由服务端在对应 Game 实例加载完成后直接创建玩家。
+            // 拒绝客户端主动 AddPlayer，避免绕过房间、角色和场景校验。
+            Debug.LogWarning($"[Rooms] Rejected unsolicited AddPlayer from connection {connection.connectionId}.");
+        }
 
-            GameObject player = connection.identity != null
-                ? connection.identity.gameObject
-                : null;
-
+        public void NotifyServerPlayerAdded(NetworkConnection connection, GameObject player)
+        {
             ServerPlayerAdded?.Invoke(connection, player);
         }
 
@@ -65,6 +67,24 @@ namespace ColdChain.Networking
         {
             ServerError?.Invoke(connection, errorCode);
             base.OnServerError(connection, errorCode);
+        }
+
+        public override void OnStartClient()
+        {
+            base.OnStartClient();
+            RoomClientComposition.EnsureInstalled(this);
+        }
+
+        public override void OnClientConnect(NetworkConnection connection)
+        {
+            base.OnClientConnect(connection);
+            RoomClientComposition.NotifyConnected();
+        }
+
+        public override void OnClientDisconnect(NetworkConnection connection)
+        {
+            RoomClientComposition.NotifyDisconnected();
+            base.OnClientDisconnect(connection);
         }
     }
 }

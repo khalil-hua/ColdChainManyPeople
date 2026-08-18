@@ -313,7 +313,7 @@ namespace ColdChain.Networking
             for (int index = 0; index < players.Length; index++)
             {
                 NetworkPlayerMotor other = players[index];
-                if (other != this && other.motor != null)
+                if (other != this && other.motor != null && other.gameObject.scene == gameObject.scene)
                 {
                     motor.IgnoreCollisionWith(other.motor);
                 }

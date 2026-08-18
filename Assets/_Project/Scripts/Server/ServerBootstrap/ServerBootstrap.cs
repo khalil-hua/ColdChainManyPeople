@@ -147,9 +147,9 @@ namespace ColdChain.Server
                 return false;
             }
 
-            if (!networkManager.autoCreatePlayer)
+            if (networkManager.autoCreatePlayer)
             {
-                Debug.LogError("[DedicatedServer] Auto Create Player must be enabled for this milestone.");
+                Debug.LogError("[DedicatedServer] Room System 1.0 requires Auto Create Player to be disabled.");
                 return false;
             }
 

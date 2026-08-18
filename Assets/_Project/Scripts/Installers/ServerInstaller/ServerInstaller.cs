@@ -1,5 +1,6 @@
 using System;
 using ColdChain.Networking;
+using ColdChain.Rooms;
 using ColdChain.Server;
 using Mirror;
 using Mirror.Websocket;
@@ -91,6 +92,9 @@ namespace ColdChain.Installers
             Container.BindInstance(websocketTransport).AsSingle();
             Container.BindInstance(multiplexTransport).AsSingle();
             Container.BindInstance(config).AsSingle();
+            Container.Bind<IPlayerProfileSource>().To<JsonMockPlayerProfileSource>().AsSingle();
+            Container.Bind<IRoomLifecycleGateway>().To<InMemoryRoomLifecycleGateway>().AsSingle();
+            Container.BindInterfacesAndSelfTo<ServerRoomService>().AsSingle().NonLazy();
             Container.Bind<ServerLogic>().AsSingle();
             Container.BindInterfacesAndSelfTo<ServerBootstrap>().AsSingle().NonLazy();
         }

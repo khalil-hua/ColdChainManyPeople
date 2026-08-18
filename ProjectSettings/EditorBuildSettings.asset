@@ -6,6 +6,18 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/_Project/Scenes/Bootstrap.unity
+    guid: b2c90bbe0c3c0fe4082c671aa21d7610
+  - enabled: 1
+    path: Assets/_Project/Scenes/DedicatedServer.unity
+    guid: 9fc0d4010bbf28b4594072e72b8655ab
+  - enabled: 1
     path: Assets/_Project/Scenes/NetworkClientTest.unity
     guid: 83cd684893c4ddd478240081380a11f2
+  - enabled: 1
+    path: Assets/_Project/Scenes/Lobby.unity
+    guid: e38424339da6ff94cbef358083483a8f
+  - enabled: 1
+    path: Assets/_Project/Scenes/Game.unity
+    guid: 3b8e90769878368419ae5da05799f909
   m_configObjects: {}

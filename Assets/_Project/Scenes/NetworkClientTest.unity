@@ -349,7 +349,7 @@ MonoBehaviour:
   telepathyTransport: {fileID: 1132539154}
   websocketTransport: {fileID: 1132539156}
   multiplexTransport: {fileID: 1132539157}
-  serverAddress: 192.168.1.3
+  serverAddress: 127.0.0.1
   port: 7777
   websocketPort: 7778
   autoConnect: 1

@@ -184,7 +184,7 @@ MonoBehaviour:
   disconnectInactiveTimeout: 60
   authenticator: {fileID: 0}
   playerPrefab: {fileID: 5719313852055450728, guid: 2a616e6f28712404db3e256f500a6066, type: 3}
-  autoCreatePlayer: 1
+  autoCreatePlayer: 0
   playerSpawnMethod: 0
   spawnPrefabs:
   - {fileID: 4100000000000000001, guid: 832bc69646744088bab1a075851d3dd2, type: 3}

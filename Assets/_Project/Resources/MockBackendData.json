@@ -1,0 +1,9 @@
+{
+  "players": [
+    { "PlayerId": "P001", "PlayerName": "玩家1" },
+    { "PlayerId": "P002", "PlayerName": "玩家2" },
+    { "PlayerId": "P003", "PlayerName": "玩家3" },
+    { "PlayerId": "P004", "PlayerName": "玩家4" },
+    { "PlayerId": "P005", "PlayerName": "玩家5" }
+  ]
+}

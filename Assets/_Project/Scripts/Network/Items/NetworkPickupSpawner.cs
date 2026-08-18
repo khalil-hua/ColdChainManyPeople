@@ -14,6 +14,9 @@ namespace ColdChain.Networking
         private ProjectNetworkManager networkManager;
 
         [SerializeField]
+        private bool spawnOnServerStart;
+
+        [SerializeField]
         private GameObject pickupPrefab;
 
         [SerializeField]
@@ -28,6 +31,12 @@ namespace ColdChain.Networking
 
         private void Start()
         {
+            if (!spawnOnServerStart)
+            {
+                enabled = false;
+                return;
+            }
+
             if (networkManager == null)
             {
                 networkManager = GetComponent<ProjectNetworkManager>();

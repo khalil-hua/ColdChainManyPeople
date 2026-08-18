@@ -1,5 +1,8 @@
 # Delay Test Demo 当前状态
 
+> 房间系统 1.0 已在此基础上加入，详见 `Docs/RoomSystem1.md`。房间模式下不再由全局
+> `NetworkPickupSpawner` 在服务启动时生成物品，而是在每个房间自己的 `Game` 物理场景中生成。
+
 ## 1. 当前目标
 
 项目继续使用 Unity 2020.1.0f1、Mirror 和 Zenject 构建 Windows Dedicated Server 多人漫游 Demo。

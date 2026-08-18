@@ -42,29 +42,47 @@
     <UnityVersion>2020.1.0f1</UnityVersion>
   </PropertyGroup>
   <ItemGroup>
-    <Analyzer Include="C:\Users\Administrator\.vscode\extensions\visualstudiotoolsforunity.vstuc-1.2.2\Analyzers\Microsoft.Unity.Analyzers.dll" />
+    <Analyzer Include="C:\Users\Administrator\.vscode\extensions\visualstudiotoolsforunity.vstuc-1.3.1\Analyzers\Microsoft.Unity.Analyzers.dll" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Assets\_Project\Scripts\Services\LoginService\LoginService.cs" />
+    <Compile Include="Assets\_Project\Scripts\Gameplay\Player\PlayerMotor.cs" />
     <Compile Include="Assets\_Project\Scripts\UI\Login\LoginPanel.cs" />
+    <Compile Include="Assets\_Project\Scripts\Client\Input\MobilePlayerControls.cs" />
+    <Compile Include="Assets\_Project\Scripts\Client\Camera\PlayerCameraController.cs" />
     <Compile Include="Assets\_Project\Scripts\Server\ServerLogic\ServerLogic.cs" />
     <Compile Include="Assets\_Project\Scripts\Network\Managers\ProjectNetworkManager.cs" />
+    <Compile Include="Assets\_Project\Scripts\Network\Player\PlayerInteractionNetwork.cs" />
     <Compile Include="Assets\_Project\Scripts\Installers\ServerInstaller\ServerInstaller.cs" />
+    <Compile Include="Assets\_Project\Scripts\Client\Input\PlayerInputFrame.cs" />
     <Compile Include="Assets\_Project\Scripts\Server\ServerConfig\ServerConfig.cs" />
     <Compile Include="Assets\_Project\Scripts\Data\Items\ItemData.cs" />
     <Compile Include="Assets\_Project\Scripts\Client\ClientNetworkConnector.cs" />
     <Compile Include="Assets\_Project\Scripts\Network\Player\NetworkPlayer.cs" />
-    <Compile Include="Assets\_Project\Scripts\UI\Login\LoginView.cs" />
-    <Compile Include="Assets\_Project\Scripts\Server\ServerBootstrap\ServerBootstrap.cs" />
-    <Compile Include="Assets\_Project\Scripts\Gameplay\Player\PlayerMotor.cs" />
-    <Compile Include="Assets\_Project\Scripts\Client\Input\MobilePlayerControls.cs" />
-    <Compile Include="Assets\_Project\Scripts\Client\Camera\PlayerCameraController.cs" />
-    <Compile Include="Assets\_Project\Scripts\Network\Player\PlayerInteractionNetwork.cs" />
-    <Compile Include="Assets\_Project\Scripts\Client\Input\PlayerInputFrame.cs" />
     <Compile Include="Assets\_Project\Scripts\Network\Items\NetworkPickup.cs" />
     <Compile Include="Assets\_Project\Scripts\Network\Items\NetworkPickupSpawner.cs" />
+    <Compile Include="Assets\_Project\Scripts\UI\Login\LoginView.cs" />
     <Compile Include="Assets\_Project\Scripts\Client\Input\CrossPlatformPlayerInput.cs" />
     <Compile Include="Assets\_Project\Scripts\Network\Player\NetworkPlayerMotor.cs" />
+    <Compile Include="Assets\_Project\Scripts\Server\ServerBootstrap\ServerBootstrap.cs" />
+    <Compile Include="Assets\_Project\Scripts\Client\Rooms\RoomClientRuntimeController.cs" />
+    <Compile Include="Assets\_Project\Scripts\Client\Rooms\RoomPreviewStage.cs" />
+    <Compile Include="Assets\_Project\Scripts\Client\Rooms\RuntimeUiFactory.cs" />
+    <Compile Include="Assets\_Project\Scripts\Data\Rooms\RoomContracts.cs" />
+    <Compile Include="Assets\_Project\Scripts\Gameplay\Rooms\RoomGameWorldBuilder.cs" />
+    <Compile Include="Assets\_Project\Scripts\Gameplay\Rooms\RoomPhysicsSimulator.cs" />
+    <Compile Include="Assets\_Project\Scripts\Installers\ClientRoomInstaller.cs" />
+    <Compile Include="Assets\_Project\Scripts\Network\Rooms\MirrorRoomClientGateway.cs" />
+    <Compile Include="Assets\_Project\Scripts\Network\Rooms\RoomVisibility.cs" />
+    <Compile Include="Assets\_Project\Scripts\Network\Rooms\RoomNetworkMessages.cs" />
+    <Compile Include="Assets\_Project\Scripts\Network\Player\NetworkCharacterVisual.cs" />
+    <Compile Include="Assets\_Project\Scripts\Server\Rooms\ServerRoomService.cs" />
+    <Compile Include="Assets\_Project\Scripts\Services\Rooms\InMemoryRoomLifecycleGateway.cs" />
+    <Compile Include="Assets\_Project\Scripts\Services\Rooms\RoomPassword.cs" />
+    <Compile Include="Assets\_Project\Scripts\Services\Rooms\RoomServiceInterfaces.cs" />
+    <Compile Include="Assets\_Project\Scripts\Bootstrap\ApplicationEntryPoint.cs" />
+    <Compile Include="Assets\_Project\Scripts\Client\Rooms\RoomClientComposition.cs" />
+    <Compile Include="Assets\_Project\Scripts\Services\Players\JsonMockPlayerProfileSource.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Assets\ThirdParty\Mirror\Plugins\Mono.Cecil\Mono.CecilX.dll" />

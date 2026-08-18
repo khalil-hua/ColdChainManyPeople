@@ -2,6 +2,7 @@ using System;
 using ColdChain.Client;
 using Mirror;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace ColdChain.Networking
 {
@@ -84,12 +85,11 @@ namespace ColdChain.Networking
                 networkMotor.ServerPitch,
                 networkMotor.ServerYaw,
                 0f) * Vector3.forward;
-            RaycastHit[] hits = Physics.RaycastAll(
+            RaycastHit[] hits = RaycastAllInScene(
+                gameObject.scene,
                 origin,
                 direction,
-                interactionDistance + 0.1f,
-                ~0,
-                QueryTriggerInteraction.Ignore);
+                interactionDistance + 0.1f);
             Array.Sort(hits, CompareHits);
 
             for (int index = 0; index < hits.Length; index++)
@@ -115,6 +115,29 @@ namespace ColdChain.Networking
         private static int CompareHits(RaycastHit left, RaycastHit right)
         {
             return left.distance.CompareTo(right.distance);
+        }
+
+        private static RaycastHit[] RaycastAllInScene(
+            Scene scene,
+            Vector3 origin,
+            Vector3 direction,
+            float distance)
+        {
+            PhysicsScene physicsScene = scene.GetPhysicsScene();
+            RaycastHit[] buffer = new RaycastHit[64];
+            int count = physicsScene.Raycast(
+                origin,
+                direction,
+                buffer,
+                distance,
+                ~0,
+                QueryTriggerInteraction.Ignore);
+            if (count != buffer.Length)
+            {
+                Array.Resize(ref buffer, count);
+            }
+
+            return buffer;
         }
     }
 }
